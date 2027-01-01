@@ -1,0 +1,17 @@
+&system
+  atom = 'Xe'          ! 'H', 'Ar', 'Kr', 'Xe', or '' for the empty cage
+  holes = 1            ! electrons removed from the outermost atomic shell
+  cage = .false.       ! put the atom at the centre of the jellium C60 shell
+  cage_holes = 0       ! electrons removed from the C60 HOMO
+  c = 137.035999       ! speed of light; 1.0e5 switches relativity off
+/
+&grid
+  r0 = 1.0e-6, rmax = 40.0, a = 0.02, b = 0.03
+/
+&scf_control
+  tol = 1.0e-11, mix = 0.35, maxit = 200
+/
+&photo
+  emin = 14.0, emax = 60.0, de = 1.0, eta_ev = 0.1
+  shells = 'Xe5p+', 'Xe5p-', 'Xe5s'
+/

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relc60"
+version = "0.1.0"
+description = "Relativistic photoionization of heavy atoms, free and inside C60: matching Fortran and Python programs and simulated quantum algorithms"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "numba"]
+
+[project.optional-dependencies]
+dev = ["pytest", "matplotlib", "qiskit", "nbclient", "ipykernel"]
+
+[tool.setuptools.packages.find]
+where = ["python"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
