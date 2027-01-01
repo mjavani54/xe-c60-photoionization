@@ -78,7 +78,7 @@ Shell names: `Xe5p+` is 5p3/2 and `Xe5p-` is 5p1/2. Cage shells are `Cs0` to `Cs
 | Dirac equation, self-consistent field, C60 cage | `fortran/dirac_solver.f90`, `python/relc60/dirac.py` | `rdirac.py` |
 | Many-electron response (relativistic time-dependent LDA) | `fortran/response.f90`, `python/relc60/response.py` | `rresponse.py` |
 | Qubit basis and Hamiltonian | `python/relc60/quantum/register.py` | `qphoto.py` |
-| VQE, VQD, Pauli terms, sampling, SPSA | `python/relc60/quantum/vqa.py`, `levels.py` | `vqa.py`, `levels.py`, `levels_shots.py` |
+| VQE, VQD, Pauli terms, sampling, SPSA | `python/relc60/quantum/vqa.py`, `levels.py` | `vqa.py`, `levels.py`, `levels_shots.py`, `spsa_many.py` |
 | Route 1: VQE orbital | `python/relc60/quantum/routes.py` | `route1_vqe.py` |
 | Route 2a: time evolution; 2b: Krylov | `python/relc60/quantum/routes.py` | `run_quantum.py` |
 | Route 2c: variational linear response | `python/relc60/quantum/response2c.py` | `route2c.py`, `route2c_seeds.py` |

@@ -61,18 +61,27 @@ def fig5():
         ax[1].semilogy(np.maximum(json.load(open(f'data/shots_{f}.json'))['trace'][0],1e-15),c=c,ls=ls,label=l)
     ax[1].set(xlabel='L-BFGS iteration',ylabel='Energy error (hartree)'); ax[1].legend(); save(fig,'fig5_xe_levels')
 def shot_rows(n,orb='5p3/2'): return [r for r in table('xe_shots') if r['system']==n and r['orbital']==orb and r['start']=='random' and ('@' not in n or float(r['blocking_shift_Ha'])==3)]
+def many_rows(n,orb='5p3/2'):
+    """200 SPSA runs per point from random starting angles; caged levels with the 3 Ha blocking shift"""
+    return [x for x in table('xe_spsa_many_runs') if x['system']==n and x['orbital']==orb and x['start']=='random' and (float(x['blocking_shift_Ha'])==3 if '@' in n else True)]
+def wilson(k,n,z=1.96):
+    """95 % confidence interval of a share k/n"""
+    p=k/n; c=(p+z*z/2/n)/(1+z*z/n); h=z*np.sqrt(p*(1-p)/n+z*z/4/n/n)/(1+z*z/n); return max(c-h,0.),min(c+h,1.)
 def fig6():
-    fig,ax=plt.subplots(1,2,figsize=(7.2,3.2),layout='constrained')
+    fig,ax=plt.subplots(1,3,figsize=(7.2,3.2),layout='constrained')
     for j,(n,orb,c,m,ls) in enumerate([(n,'5p3/2',*STY[n]) for n in STY]+[('Xe','4d5/2','#009E73','s','--')]):
-        r=shot_rows(n,orb); N=np.array([float(x['shots_per_setting']) for x in r]); ax[0].loglog(N[::3],[1e3*float(x['spread_of_200_estimates_Ha']) for x in r[::3]],c=c,marker=m,ls=ls,ms=4,label=f'{T[n]} {orb}')
-        ax[1].loglog(N*10**(.1*(j-2)),[1e3*float(x['spsa_energy_error_Ha']) for x in r],m,c=c,ms=4,mfc='none')
-    for a in ax: a.axhline(1.6,c='.4',ls='--',lw=.8); a.set_xlabel('Shots per measurement setting')
-    ax[0].set_ylabel('Spread of the sampled energy (mHa)'); ax[1].set_ylabel('Energy error after SPSA (mHa)'); ax[0].legend(); save(fig,'fig6_xe_shots')
+        sp={float(x['shots_per_setting']):1e3*float(x['spread_of_200_estimates_Ha']) for x in shot_rows(n,orb)}; k=sorted(sp); ax[0].loglog(k,[sp[i] for i in k],c=c,marker=m,ls=ls,ms=4,label=f'{T[n]} {orb}')
+        R=many_rows(n,orb); N=sorted({float(x['shots_per_setting']) for x in R}); e=np.array([[1e3*float(x['energy_error_Ha']) for x in R if float(x['shots_per_setting'])==i] for i in N]); x=np.array(N)*10**(.07*(j-2)); q=np.percentile(e,[25,50,75],axis=1)
+        ax[1].errorbar(x,q[1],yerr=[q[1]-q[0],q[2]-q[1]],c=c,marker=m,ls=ls,ms=4,lw=1); w=100*(e<=1.6).mean(1); ci=100*np.array([wilson(i,e.shape[1]) for i in (e<=1.6).sum(1)])
+        ax[2].errorbar(x,w,yerr=[np.maximum(w-ci[:,0],0),np.maximum(ci[:,1]-w,0)],c=c,marker=m,ls=ls,ms=4,lw=1)
+    for a in ax: a.set_xscale('log'); a.set_xlabel('Shots per measurement setting')
+    ax[1].set_yscale('log'); [a.axhline(1.6,c='.4',ls='--',lw=.8) for a in ax[:2]]
+    ax[0].set_ylabel('Spread of the sampled energy (mHa)'); ax[1].set_ylabel('Energy error after SPSA (mHa)'); ax[2].set_ylabel('Runs within 1.6 mHa (%)'); fig.legend(loc='outside lower center',ncol=5); save(fig,'fig6_xe_shots')
 def fig7():
     fig,ax=plt.subplots(1,3,figsize=(7.2,3),layout='constrained'); R=table('xe_route2c_10starts')
     for j,(n,(c,m,ls)) in enumerate(STY.items()):
-        cu=np.array(json.load(open(f"data/shots_{n}_5p32{'_shift_3' if '@' in n else ''}.json"))['infidelity_curve']); ax[0].loglog(cu[:,0],100*cu[:,4],c=c,ls=ls); r=shot_rows(n)
-        ax[0].plot([float(x['infidelity']) for x in r],[100*float(x['summed_abs_cross_section_error']) for x in r],m,c=c,mfc='none',ms=4)
+        cu=np.array(json.load(open(f"data/shots_{n}_5p32{'_shift_3' if '@' in n else ''}.json"))['infidelity_curve']); ax[0].loglog(cu[:,0],100*cu[:,4],c=c,ls=ls); r=[x for x in many_rows(n) if float(x['shots_per_setting'])==1e6]
+        ax[0].plot([float(x['infidelity']) for x in r],[100*float(x['summed_abs_cross_section_error']) for x in r],m,c=c,mfc='none',ms=2.4,mew=.5)
         for a,f in ((ax[1],2.),(ax[2],.5)):
             e=sorted({float(x['photon_eV']) for x in R if x['system']==n}); y=[[100*abs(float(x['rel_error'])) for x in R if x['system']==n and float(x['fwhm_eV'])==f and float(x['photon_eV'])==w] for w in e]; md=np.median(y,1)
             a.errorbar(np.array(e)+(j-1.5)*.95,md,yerr=[md-np.min(y,1),np.max(y,1)-md],c=c,marker=m,ms=3.6,ls='',lw=.8,label=T[n])
